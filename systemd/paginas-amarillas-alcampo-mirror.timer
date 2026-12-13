@@ -1,0 +1,10 @@
+[Unit]
+Description=Cada 10 minutos: mirror GitHub <-> GitLab (Páginas Amarillas Alcampo Madrid)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+Unit=paginas-amarillas-alcampo-mirror.service
+
+[Install]
+WantedBy=timers.target

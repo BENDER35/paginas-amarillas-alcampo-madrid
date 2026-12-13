@@ -1,0 +1,30 @@
+name: Mirror GitHub → GitLab
+
+# Cada push a GitHub se refleja en GitLab automáticamente.
+# Requiere el secreto GITLAB_TOKEN (PAT de GitLab con scope write_repository).
+# El sentido contrario (GitLab → GitHub) lo hace el job "mirror" de .gitlab-ci.yml.
+# Si ambos lados tienen los mismos commits, el segundo push es "Everything up-to-date"
+# y no se produce bucle.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push espejo a GitLab
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          if [ -z "$GITLAB_TOKEN" ]; then
+            echo "::warning::Sin secreto GITLAB_TOKEN: mirror a GitLab desactivado (el mirror local mirror_sync.sh sí funciona)."
+            exit 0
+          fi
+          git remote add gitlab "https://oauth2:${GITLAB_TOKEN}@gitlab.com/BENDER_5000/paginas-amarillas-alcampo-madrid.git"
+          git push --mirror gitlab || echo "::warning::El push espejo a GitLab no avanzó (¿divergencia? usa mirror_sync.sh en local)."

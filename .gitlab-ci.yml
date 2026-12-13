@@ -1,0 +1,34 @@
+# GitLab CI — Páginas Amarillas de los Alcampo de Madrid
+# 1) test: compila y prueba la versión Java (Linux) en cada push.
+# 2) mirror: refleja cada push de GitLab en GitHub (sentido GitLab → GitHub).
+#    Requiere la variable enmascarada GITHUB_MIRROR_TOKEN (PAT/toke de GitHub con scope repo).
+#    El sentido contrario lo hace .github/workflows/mirror-to-gitlab.yml.
+
+stages: [test, mirror]
+
+test-java:
+  stage: test
+  image: eclipse-temurin:21-jdk
+  script:
+    - javac -encoding UTF-8 -d java java/AlcampoSearch.java
+    - java -cp java AlcampoSearch "Monforte" | grep -q "CC La Vaguada"
+    - java -cp java AlcampoSearch --tipo hipermercado --formato json | grep -q '"tipo":"hipermercado"'
+    - java -cp java AlcampoSearch "zzz-inexistente" && exit 1 || test $? -eq 1
+  rules:
+    - if: $CI_COMMIT_BRANCH
+
+mirror-a-github:
+  stage: mirror
+  image: alpine:3.20
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: on_success
+  script:
+    - |
+      if [ -z "$GITHUB_MIRROR_TOKEN" ]; then
+        echo "Sin variable GITHUB_MIRROR_TOKEN: mirror a GitHub desactivado (mirror_sync.sh local sí funciona)."
+        exit 0
+      fi
+      apk add --no-cache git >/dev/null
+      git remote add github "https://x-access-token:${GITHUB_MIRROR_TOKEN}@github.com/BENDER35/paginas-amarillas-alcampo-madrid.git"
+      git push github --mirror || echo "El push espejo a GitHub no avanzó (¿divergencia? usa mirror_sync.sh en local)."

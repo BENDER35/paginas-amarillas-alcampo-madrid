@@ -1,0 +1,13 @@
+# Compilados Java
+*.class
+*.jar
+# .NET
+bin/
+obj/
+publish/
+# Releases locales
+*.zip
+# Sistema / editores
+.DS_Store
+.vscode/
+.idea/

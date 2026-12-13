@@ -1,0 +1,8 @@
+[Unit]
+Description=Páginas Amarillas Alcampo Madrid — mirror bidireccional GitHub/GitLab
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Documentos/paginas_amarillas_alcampomad
+ExecStart=/usr/bin/bash %h/Documentos/paginas_amarillas_alcampomad/mirror_sync.sh
