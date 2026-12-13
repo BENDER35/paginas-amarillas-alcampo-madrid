@@ -27,6 +27,7 @@ internal static class Program
 
     private static int Main(string[] args)
     {
+        try { Console.OutputEncoding = Encoding.UTF8; } catch { /* consola sin UTF-8: se sigue igual */ }
         try
         {
             string query = ""; string? location = null, tipo = null, datosRuta = null; string formato = "texto";
@@ -96,7 +97,7 @@ internal static class Program
     }
 
     // ------------------------------------------------------------------ datos
-    private static List<Contacto> CargarDatos(string rutaExplicita)
+    private static List<Contacto> CargarDatos(string? rutaExplicita)
     {
         string ruta = LocalizarCsv(rutaExplicita)
             ?? throw new IOException("No se encuentra alcampo_madrid.csv. Ponlo en <raíz>/datos/ o una copia junto al ejecutable, o indica --datos <ruta> / PAGINAS_AMARILLAS_DATOS.");
@@ -118,15 +119,15 @@ internal static class Program
         return lista;
     }
 
-    private static string? LocalizarCsv(string explicita)
+    private static string? LocalizarCsv(string? explicita)
     {
         var candidatos = new List<string>();
         if (!string.IsNullOrWhiteSpace(explicita)) candidatos.Add(explicita);
-        string env = Environment.GetEnvironmentVariable("PAGINAS_AMARILLAS_DATOS");
+        string? env = Environment.GetEnvironmentVariable("PAGINAS_AMARILLAS_DATOS");
         if (!string.IsNullOrWhiteSpace(env)) candidatos.Add(env);
         foreach (string baseDir in new[] { Environment.CurrentDirectory, AppContext.BaseDirectory })
         {
-            var dir = new DirectoryInfo(Path.GetFullPath(baseDir));
+            DirectoryInfo? dir = new DirectoryInfo(Path.GetFullPath(baseDir));
             for (int n = 0; n < 7 && dir != null; n++)
             {
                 candidatos.Add(Path.Combine(dir.FullName, "datos", "alcampo_madrid.csv"));
@@ -175,7 +176,7 @@ internal static class Program
     }
 
     // --------------------------------------------------------------- búsqueda
-    private static string Normalizar(string s)
+    private static string Normalizar(string? s)
     {
         if (string.IsNullOrEmpty(s)) return "";
         string d = s.Normalize(NormalizationForm.FormD);
@@ -183,7 +184,7 @@ internal static class Program
         foreach (char c in d)
             if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
                 sb.Append(c);
-        return string.Join(" ", sb.ToString().ToLowerInvariant().Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+        return string.Join(" ", sb.ToString().ToLowerInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 
     private static List<Contacto> Filtrar(List<Contacto> db, string query, string? location, string? tipo)
