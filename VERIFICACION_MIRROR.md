@@ -13,3 +13,5 @@ Fecha: 2026-12-13
   cada 10 min en `systemd/`, que propagan en ambos sentidos sin force.
   Nota: si la cuota de CI compartido de GitLab.com está agotada en el mes,
   el job de nube se pausa pero el timer local sigue sincronizando.
+
+- Sentido GitLab→GitHub verificado con un commit empujado solo a GitLab y propagado por mirror_sync.sh / timer systemd.
