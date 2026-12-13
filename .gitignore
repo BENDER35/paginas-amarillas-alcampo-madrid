@@ -11,3 +11,7 @@ publish/
 .DS_Store
 .vscode/
 .idea/
+
+sos_out/
+__pycache__/
+*.class
